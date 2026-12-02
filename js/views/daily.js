@@ -2,14 +2,16 @@ import { rpc } from '../supabase.js';
 import { h, icon, ago, toastError, confirmDialog, emojiPicker, modal, toast, QUICK_REACTIONS } from '../ui.js';
 
 export const MOODS = [['😄', 'Great'], ['🙂', 'Good'], ['😐', 'Okay'], ['😔', 'Low'], ['😢', 'Sad'], ['😠', 'Stressed']];
+export const CATS = { relationships: ['Relationships', 215], life: ['Life', 35], friendship: ['Friendship', 140], confessions: ['Confessions', 265], education: ['Education', 190], funny: ['Funny', 50], random: ['Random', 300] };
+export const INTENTS = { venting: 'Just venting', advice: 'Advice welcome' };
 export const badgeFor = (n) => (n >= 30 ? '🏆' : n >= 7 ? '⭐' : n >= 3 ? '✨' : '');
 
 // A soft, anonymous colour per post (from its random id): no names, no faces.
-const hue = (seed) => parseInt(seed || '0', 16) % 360;
+const hue = (seed, cat) => (cat && CATS[cat] ? CATS[cat][1] : parseInt(seed || '0', 16) % 360);
 
 // one answer or letter; kind = 'answer' | 'letter'; mainLabel = "Me too" / "I felt this"
-export function postCard(p, kind, mainLabel, { onGone } = {}) {
-  const box = h('article', { class: 'dpost ' + kind, style: { '--h': hue(p.seed) } });
+export function postCard(p, kind, mainLabel, { onGone, link } = {}) {
+  const box = h('article', { class: 'dpost ' + kind, style: { '--h': hue(p.seed, p.category) } });
   const bar = h('div', { class: 'dbar' });
   const apply = (res) => { Object.assign(p, res); draw(); };
   const act = async (emoji) => {
@@ -43,13 +45,14 @@ export function postCard(p, kind, mainLabel, { onGone } = {}) {
   }
   async function remove() {
     if (!(await confirmDialog({ title: 'Delete this?', message: 'It will be removed for everyone.', confirmText: 'Delete' }))) return;
-    try { await rpc(kind === 'answer' ? 'delete_my_answer' : 'delete_my_letter', kind === 'answer' ? {} : { p_id: p.id }); box.remove(); onGone && onGone(); } catch (e) { toastError(e); }
+    try { await rpc(kind === 'answer' ? 'delete_my_answer' : kind === 'post' ? 'delete_my_post' : 'delete_my_letter', kind === 'answer' ? {} : { p_id: p.id }); box.remove(); onGone && onGone(); } catch (e) { toastError(e); }
   }
   box.append(...[
     kind === 'letter' ? h('div', { class: 'to' }, p.to_label ? `To ${p.to_label},` : 'To someone,') : null,
-    h('p', { class: 'body' }, p.body),
-    h('div', { class: 'meta faint small' }, p.is_mine ? 'You · ' : 'Anonymous · ', ago(p.created_at)),
-    bar].filter(Boolean));
+    kind === 'post' && (p.category || p.intent) ? h('div', { class: 'tags' }, p.category && CATS[p.category] ? h('span', { class: 'cat' }, CATS[p.category][0]) : null, p.intent ? h('span', { class: 'intent' }, INTENTS[p.intent]) : null) : null,
+    link ? h('a', { class: 'body', href: '#/post/' + p.id }, p.body) : h('p', { class: 'body' }, p.body),
+    h('div', { class: 'meta faint small' }, kind === 'post' ? [h('span', { class: 'mono' }, p.alias), p.is_mine ? ' (you)' : '', ' · ', ago(p.created_at), p.edited ? ' · edited' : '', p.fades_at ? ' · fades ' + (new Date(p.fades_at) > Date.now() ? 'in ' + Math.max(1, Math.round((new Date(p.fades_at) - Date.now()) / 3600000)) + 'h' : 'soon') : ''] : [p.is_mine ? 'You · ' : 'Anonymous · ', ago(p.created_at)]),
+    bar, kind === 'post' ? h('a', { class: 'ccount', href: '#/post/' + p.id }, icon('chat', 15), ` ${p.comments || 0} comment${p.comments === 1 ? '' : 's'}`) : null].filter(Boolean).flat());
   draw();
   return box;
 }

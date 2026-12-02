@@ -257,8 +257,8 @@ async function todayAdmin() {
     try {
       const r = await rpc('admin_list_daily_flagged');
       body.replaceChildren(...(r.length ? r.map((x) => card(null,
-        h('div', { class: 'row between' }, h('div', { class: 'row' }, h('span', { class: 'tag' }, x.kind === 'letter' ? 'Letter' : 'Answer'), h('span', { class: 'tag' }, `${x.flags} report${x.flags === 1 ? '' : 's'}`), x.hidden ? h('span', { class: 'tag' }, 'Hidden') : null), h('span', { class: 'hint' }, ago(x.created_at) + ' ago')),
-        x.to_label ? h('p', { class: 'hint', style: { margin: '8px 0 0' } }, 'To ' + x.to_label) : null,
+        h('div', { class: 'row between' }, h('div', { class: 'row' }, h('span', { class: 'tag' }, { letter: 'Letter', post: 'Post', comment: 'Comment' }[x.kind] || 'Answer'), h('span', { class: 'tag' }, `${x.flags} report${x.flags === 1 ? '' : 's'}`), x.hidden ? h('span', { class: 'tag' }, 'Hidden') : null), h('span', { class: 'hint' }, ago(x.created_at) + ' ago')),
+        x.to_label ? h('p', { class: 'hint', style: { margin: '8px 0 0' } }, (x.kind === 'letter' ? 'To ' : 'Shown as ') + x.to_label) : null,
         h('p', { style: { margin: '10px 0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, x.body),
         h('div', { class: 'row wrap' },
           h('button', { class: 'btn sm', onclick: (e) => withBusy(e.currentTarget, async () => { await rpc('admin_set_daily_hidden', { p_kind: x.kind, p_id: x.id, p_hidden: !x.hidden }); toast('Saved', 'success', 1200); load(); }) }, x.hidden ? 'Restore (clears reports)' : 'Hide'),
@@ -266,7 +266,7 @@ async function todayAdmin() {
     } catch (e) { body.replaceChildren(errorState(e, load)); }
   }
   load();
-  return { el: h('div', null, h('div', { class: 'page-head' }, h('h1', null, 'Today & letters')), h('p', { class: 'hint' }, 'Reported answers and letters. You see the text only, never who wrote it.'), body) };
+  return { el: h('div', null, h('div', { class: 'page-head' }, h('h1', null, 'Today & letters')), h('p', { class: 'hint' }, 'Reported answers, letters, posts and comments. You see the text only, never who wrote it.'), body) };
 }
 
 async function suggestions() {

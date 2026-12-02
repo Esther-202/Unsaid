@@ -4,7 +4,7 @@ import { h, icon, errorState, skeletons, setTitle, modal, ago } from '../ui.js';
 import { myGroupRow, conversationRow, discussionRow, groupCard } from '../views/cards.js';
 import { navigate } from '../router.js';
 import { nextPrompt, todayPrompt } from '../prompts.js';
-import { moodRow, streakChip } from '../views/daily.js';
+import { moodRow, streakChip, postCard } from '../views/daily.js';
 
 const moreLink = (href, text) => h('a', { href, class: 'small', style: { textTransform: 'none', letterSpacing: 0 } }, text);
 
@@ -50,8 +50,9 @@ export default async function home() {
   }
 
   // ── content: every block hides itself when it has nothing to show ──────────────
-  const slots = { groups: h('div', { class: 'list' }, skeletons(2)), pub: h('div', { class: 'list' }, skeletons(2)), notes: h('div', { class: 'list' }), convs: h('div', { class: 'list' }), rec: h('div', { class: 'grid' }) };
+  const slots = { feed: h('div', { class: 'list' }, skeletons(2)), groups: h('div', { class: 'list' }, skeletons(2)), pub: h('div', { class: 'list' }, skeletons(2)), notes: h('div', { class: 'list' }), convs: h('div', { class: 'list' }), rec: h('div', { class: 'grid' }) };
   const sec = {
+    feed: section('Fresh posts', slots.feed, moreLink('#/feed', 'See all')),
     groups: section('Your groups', slots.groups, moreLink('#/groups', 'See all')),
     pub: section('Public discussions', slots.pub, moreLink('#/explore', 'Explore')),
     notes: section('New for you', slots.notes, moreLink('#/notifications', 'Open')),
@@ -64,7 +65,7 @@ export default async function home() {
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Home'), h('p', { class: 'muted', style: { margin: 0 } }, 'Say what you really think.')),
       h('a', { class: 'btn', href: '#/groups/new' }, icon('plus', 18), 'Create group')),
     card,
-    h('div', { class: 'home-grid' }, h('div', null, sec.groups, sec.pub), h('div', null, sec.notes, sec.convs, sec.rec)));
+    h('div', { class: 'home-grid' }, h('div', null, sec.feed, sec.groups, sec.pub), h('div', null, sec.notes, sec.convs, sec.rec)));
 
   const fill = (key, p, render, hideWhenEmpty) => p.then((d) => {
     const kids = render(d);
@@ -72,6 +73,7 @@ export default async function home() {
     sec[key].classList.remove('hidden'); slots[key].replaceChildren(...kids);
   }).catch((e) => { slots[key].replaceChildren(errorState(e)); });
 
+  fill('feed', rpc('list_feed', { p_limit: 3 }), (ps) => [h('button', { class: 'composer-teaser', onclick: () => import('../views/composer.js').then((m) => m.openComposer(() => { location.hash = '#/feed'; })) }, icon('edit', 18), 'What’s on your mind?'), ...ps.map((p) => postCard(p, 'post', 'Me too', { link: true }))]);
   fill('groups', rpc('my_groups'), (gs) => gs.length ? gs.slice(0, 4).map(myGroupRow)
     : [h('div', { class: 'card', style: { textAlign: 'center' } }, h('p', { class: 'muted', style: { marginTop: 0 } }, 'You haven’t joined any groups yet.'), h('a', { class: 'btn primary', href: '#/explore' }, 'Explore groups'))]);
   fill('pub', rpc('public_discussions', { p_limit: 3 }), (ds) => ds.slice(0, 3).map(discussionRow), true);

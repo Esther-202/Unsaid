@@ -1,0 +1,12 @@
+{
+  "name": "unsaid-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android app wrapper for UNSAID. The website itself needs no build step.",
+  "scripts": { "build:www": "node scripts/build-www.mjs" },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}

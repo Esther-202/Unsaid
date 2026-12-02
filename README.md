@@ -80,3 +80,14 @@ Persistent login: Supabase keeps people signed in with a refresh token stored by
 
 ## Today (answers, mood, unsent letters, streaks)
 Run `supabase/12_today.sql` (it is already inside RUN-THIS-IN-SUPABASE.sql). Pages: `#/today`, `#/letters`; the Home card shows today's question, mood and your streak. Everything is anonymous; a "day" is the UTC day. Three different people reporting an item hides it; admins review it under "Today & letters". Tests: `supabase/tests/today_tests.sql`.
+
+## Android app (Capacitor)
+The same website, packaged as an Android app. Nothing here changes the website.
+1. Upload everything, including the hidden `.github` folder, to GitHub.
+2. GitHub -> Actions -> "Build Android app" -> Run workflow.
+3. When it finishes, open the run and download `unsaid-android-test-apk` (a test APK you can install on a phone).
+For Google Play you will later need a signed release build (a keystore); that is a separate step.
+Remember: add `localhost` as an allowed hostname in Cloudflare Turnstile so sign-in works inside the app.
+
+## Feed
+Run `supabase/13_feed.sql` (already inside RUN-THIS-IN-SUPABASE.sql). Pages: `#/feed`, `#/post/:id`; Home shows the 3 newest posts. Every post gets its own random name; commenters keep one name per post; the writer is marked "Author" inside that post only. Topic, "Just venting / Advice welcome" and "Disappear after 24 hours" are optional. Three different reporters hide a post or comment. Tests: `supabase/tests/feed_tests.sql`.

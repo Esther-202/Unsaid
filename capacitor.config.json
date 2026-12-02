@@ -1,0 +1,7 @@
+{
+  "appId": "app.unsaid.mobile",
+  "appName": "UNSAID",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
