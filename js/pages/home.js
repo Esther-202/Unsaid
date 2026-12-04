@@ -1,10 +1,10 @@
 import { rpc, listNotifications } from '../supabase.js';
 import { store } from '../store.js';
 import { h, icon, errorState, skeletons, setTitle, modal, ago } from '../ui.js';
-import { myGroupRow, conversationRow, discussionRow, groupCard } from '../views/cards.js';
+import { myGroupRow, groupCard } from '../views/cards.js';
 import { navigate } from '../router.js';
 import { nextPrompt, todayPrompt } from '../prompts.js';
-import { moodRow, streakChip, postCard } from '../views/daily.js';
+import { streakChip, postCard } from '../views/daily.js';
 
 const moreLink = (href, text) => h('a', { href, class: 'small', style: { textTransform: 'none', letterSpacing: 0 } }, text);
 
@@ -17,20 +17,18 @@ export default async function home() {
   let current = todayPrompt();
   const dyn = h('div', { class: 'tday' });
   const card = h('div', { class: 'prompt-card' },
-    h('div', { class: 'kicker' }, icon('sparkles', 15), 'A thought to start with', h('span', { class: 'spacer' }), h('span', { class: 'streakslot' })),
+    h('div', { class: 'kicker' }, icon('sparkles', 15), 'Today’s question', h('span', { class: 'spacer' }), h('span', { class: 'streakslot' })),
     h('div', { class: 'q' }, current),
     h('div', { class: 'acts' },
       h('a', { class: 'btn primary', href: '#/today' }, icon('edit', 18), 'Answer anonymously'),
-      h('button', { class: 'btn ghost', onclick: () => sayInGroup(current) }, icon('chat', 18), 'Say it in a group'),
-      h('span', { class: 'spacer' }),
+      h('button', { class: 'btn ghost sm', onclick: () => sayInGroup(current) }, icon('chat', 16), 'Discuss it'),
       h('a', { class: 'btn ghost sm', href: '#/letters' }, icon('mail', 16), 'Unsent letters')),
     dyn);
   rpc('today_state').then((st) => {
     card.querySelector('.streakslot').replaceChildren(streakChip(st.streak));
-    dyn.append(h('div', { class: 'faint small', style: { margin: '14px 0 6px' } }, 'How are you feeling today?'), moodRow(st.mood),
-      h('a', { class: 'small', href: '#/today', style: { display: 'inline-block', marginTop: '10px', textTransform: 'none', letterSpacing: 0 } },
-        st.answer ? `${st.answers} answer${st.answers === 1 ? '' : 's'} today · read them` : st.answers ? `Read ${st.answers} anonymous answer${st.answers === 1 ? '' : 's'}` : 'Be the first to answer today'));
-  }).catch(() => { /* the card still works without the extras (e.g. before the update is installed) */ });
+    dyn.append(h('a', { class: 'small', href: '#/today', style: { display: 'inline-block', marginTop: '10px', textTransform: 'none', letterSpacing: 0 } },
+      st.answer ? `${st.answers} answer${st.answers === 1 ? '' : 's'} today · read them` : st.answers ? `Read ${st.answers} anonymous answer${st.answers === 1 ? '' : 's'}` : 'Be the first to answer today'));
+  }).catch(() => { /* the card still works without the extras */ });
 
   async function sayInGroup(text) {
     let gs = [];
@@ -50,22 +48,21 @@ export default async function home() {
   }
 
   // ── content: every block hides itself when it has nothing to show ──────────────
-  const slots = { feed: h('div', { class: 'list' }, skeletons(2)), groups: h('div', { class: 'list' }, skeletons(2)), pub: h('div', { class: 'list' }, skeletons(2)), notes: h('div', { class: 'list' }), convs: h('div', { class: 'list' }), rec: h('div', { class: 'grid' }) };
+  const slots = { feed: h('div', { class: 'list' }, skeletons(2)), groups: h('div', { class: 'list' }, skeletons(2)), notes: h('div', { class: 'list' }), convs: h('div', { class: 'list' }), rec: h('div', { class: 'grid' }) };
   const sec = {
     feed: section('Fresh posts', slots.feed, moreLink('#/feed', 'See all')),
     groups: section('Your groups', slots.groups, moreLink('#/groups', 'See all')),
-    pub: section('Public discussions', slots.pub, moreLink('#/explore', 'Explore')),
     notes: section('New for you', slots.notes, moreLink('#/notifications', 'Open')),
-    convs: section('Private chats', slots.convs, moreLink('#/messages', 'Messages')),
     rec: section('Groups you might like', slots.rec),
   };
-  sec.notes.classList.add('hidden'); sec.convs.classList.add('hidden'); sec.rec.classList.add('hidden');
+  sec.notes.classList.add('hidden'); sec.rec.classList.add('hidden');
+  const banner = h('a', { class: 'newmsg hidden', href: '#/messages' });
 
   root.append(
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Home'), h('p', { class: 'muted', style: { margin: 0 } }, 'Say what you really think.')),
       h('a', { class: 'btn', href: '#/groups/new' }, icon('plus', 18), 'Create group')),
-    card,
-    h('div', { class: 'home-grid' }, h('div', null, sec.feed, sec.groups, sec.pub), h('div', null, sec.notes, sec.convs, sec.rec)));
+    banner, card,
+    h('div', { class: 'home-grid' }, h('div', null, sec.feed, sec.groups), h('div', null, sec.notes, sec.rec)));
 
   const fill = (key, p, render, hideWhenEmpty) => p.then((d) => {
     const kids = render(d);
@@ -76,10 +73,12 @@ export default async function home() {
   fill('feed', rpc('list_feed', { p_limit: 3 }), (ps) => [h('button', { class: 'composer-teaser', onclick: () => import('../views/composer.js').then((m) => m.openComposer(() => { location.hash = '#/feed'; })) }, icon('edit', 18), 'What’s on your mind?'), ...ps.map((p) => postCard(p, 'post', 'Me too', { link: true }))]);
   fill('groups', rpc('my_groups'), (gs) => gs.length ? gs.slice(0, 4).map(myGroupRow)
     : [h('div', { class: 'card', style: { textAlign: 'center' } }, h('p', { class: 'muted', style: { marginTop: 0 } }, 'You haven’t joined any groups yet.'), h('a', { class: 'btn primary', href: '#/explore' }, 'Explore groups'))]);
-  fill('pub', rpc('public_discussions', { p_limit: 3 }), (ds) => ds.slice(0, 3).map(discussionRow), true);
   fill('notes', listNotifications(6), (ns) => ns.filter((n) => !n.read).slice(0, 3).map((n) => h('a', { class: 'item unread', href: /^#\//.test(n.link || '') ? n.link : '#/notifications' },
     h('div', { class: 'grow', style: { minWidth: 0 } }, h('div', { class: 'title truncate' }, n.title), h('div', { class: 'sub truncate' }, n.body || '')), h('span', { class: 'time' }, ago(n.created_at)))), true);
-  fill('convs', rpc('my_conversations'), (cs) => cs.slice(0, 3).map((c) => conversationRow(c)), true);
+  rpc('my_conversations').then((cs) => {
+    const n = cs.reduce((t, c) => t + (c.unread || 0), 0) + (store.counts.dm_requests || 0);
+    if (n) { banner.replaceChildren(icon('lock', 16), ` ${n} new private message${n === 1 ? '' : 's'}`); banner.classList.remove('hidden'); }
+  }).catch(() => {});
   fill('rec', rpc('recommended_groups', { p_limit: 2 }), (rs) => rs.slice(0, 2).map(groupCard), true);
 
   // first visit: tell the user their anonymous name once

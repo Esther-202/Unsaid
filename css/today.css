@@ -32,3 +32,27 @@
 .comment .tag { margin-left: 6px; }
 .composer-teaser { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 14px 16px; border-radius: var(--radius); border: 1px dashed var(--line); background: transparent; color: var(--muted); cursor: pointer; font: inherit; }
 .composer-teaser:hover { border-color: var(--faint); color: var(--text); }
+
+/* ── Feed posts: calm, airy cards (soft colour per topic) ───────────────── */
+.dpost.post { --bg: hsl(var(--h), 38%, 92%); --fg: hsl(var(--h), 35%, 22%); --soft: hsl(var(--h), 25%, 42%); --line2: hsla(var(--h), 25%, 45%, .25);
+  background: var(--bg); color: var(--fg); border: 0; border-radius: 22px; padding: 20px 22px 16px; gap: 0; }
+.dpost.post .tags { justify-content: space-between; margin-bottom: 14px; }
+.dpost.post .tags .cat { background: transparent; color: var(--fg); padding: 0; font-size: .95rem; font-weight: 700; }
+.dpost.post .tags .intent { background: transparent; border: 0; padding: 0; color: var(--soft); font-size: .85rem; }
+.dpost.post a.body, .dpost.post p.body { font-size: 1.12rem; line-height: 1.6; color: var(--fg); }
+.dpost.post .meta { color: var(--soft); margin-top: 14px; } .dpost.post .meta .mono { color: var(--soft); }
+.dpost.post .pbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line2); }
+.dpost.post .pmain { background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 700; font-size: 1rem; color: var(--fg); cursor: pointer; min-height: 40px; }
+.dpost.post .pmain.on { color: hsl(var(--h), 60%, 38%); } .dpost.post .pmain:disabled { cursor: default; opacity: .85; }
+.dpost.post .pcom { color: var(--fg); font-size: 1rem; text-decoration: none; padding: 6px 0; min-height: 40px; display: inline-flex; align-items: center; }
+.dpost.post .prow { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dpost.post .prow:empty { display: none; }
+.dpost.post .rx { border-color: var(--line2); color: var(--fg); background: rgba(255,255,255,.45); }
+.dpost.post .rx.on { background: hsla(var(--h), 55%, 55%, .25); border-color: hsla(var(--h), 55%, 40%, .5); color: var(--fg); }
+.dpost.post .ptiny { background: none; border: 0; color: var(--soft); font: inherit; font-size: .78rem; cursor: pointer; padding: 6px 2px; text-decoration: underline; text-underline-offset: 3px; }
+.stack:has(> .dpost.post), .list:has(> .dpost.post) { gap: 14px; }
+.composer-teaser { margin-bottom: 14px; }
+.list > .dpost.post + .dpost.post { margin-top: 14px; }
+.newmsg { display: flex; align-items: center; gap: 8px; padding: 12px 16px; margin-bottom: 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(169,157,243,.45); color: var(--text); font-weight: 600; text-decoration: none; }
+.newmsg.hidden { display: none; }
+.prompt-card .acts { gap: 8px; }

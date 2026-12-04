@@ -11,8 +11,9 @@ const hue = (seed, cat) => (cat && CATS[cat] ? CATS[cat][1] : parseInt(seed || '
 
 // one answer or letter; kind = 'answer' | 'letter'; mainLabel = "Me too" / "I felt this"
 export function postCard(p, kind, mainLabel, { onGone, link } = {}) {
-  const box = h('article', { class: 'dpost ' + kind, style: { '--h': hue(p.seed, p.category) } });
-  const bar = h('div', { class: 'dbar' });
+  const box = h('article', { class: 'dpost ' + kind });
+  box.style.setProperty('--h', String(hue(p.seed, p.category)));
+  const bar = h('div', { class: 'dbar' + (kind === 'post' ? ' pbar' : '') });
   const apply = (res) => { Object.assign(p, res); draw(); };
   const act = async (emoji) => {
     try { await rpc('react_daily', { p_kind: kind, p_id: p.id, p_emoji: emoji }); } catch (e) { toastError(e); return; }
@@ -29,7 +30,18 @@ export function postCard(p, kind, mainLabel, { onGone, link } = {}) {
       h('div', { class: 'qr' }, QUICK_REACTIONS.map((e) => h('button', { type: 'button', class: 'btn ghost', onclick: () => { m.close(); act(e); } }, e))),
       emojiPicker((e) => { m.close(); act(e); }, { custom: true })), actions: [h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Close')] });
   };
+  function drawPost() {
+    bar.replaceChildren(...[
+      h('button', { class: 'pmain' + (p.main_mine ? ' on' : ''), disabled: p.is_mine, 'aria-pressed': String(!!p.main_mine), onclick: () => act('main') }, p.main_mine ? '♥' : '♡', ` ${p.is_mine ? 'Me too' : mainLabel} · ${p.main_count || 0}`),
+      h('a', { class: 'pcom', href: '#/post/' + p.id }, `Comments · ${p.comments || 0}`),
+      h('div', { class: 'prow' },
+        ...(p.reactions || []).map((r) => h('button', { class: 'rx' + (r.mine ? ' on' : ''), 'aria-label': `${r.emoji} ${r.count}`, onclick: () => act(r.emoji) }, r.emoji, h('span', { class: 'n' }, String(r.count)))),
+        p.is_mine ? null : h('button', { class: 'rx add', 'aria-label': 'Add a reaction', onclick: pick }, icon('smile', 16)),
+        h('span', { class: 'spacer' }),
+        p.is_mine ? h('button', { class: 'ptiny', onclick: remove }, 'Delete') : h('button', { class: 'ptiny', 'aria-label': 'Report', onclick: report }, 'Report'))].filter(Boolean));
+  }
   function draw() {
+    if (kind === 'post') return drawPost();
     bar.replaceChildren(...[
       p.is_mine ? h('span', { class: 'chip mine' }, `${p.main_count} ${mainLabel.toLowerCase()}`)
         : h('button', { class: 'btn sm main' + (p.main_mine ? ' on' : ''), 'aria-pressed': String(!!p.main_mine), onclick: () => act('main') }, `${p.main_mine ? '✓ ' : ''}${mainLabel}`, p.main_count ? h('span', { class: 'n' }, String(p.main_count)) : null),
@@ -49,10 +61,10 @@ export function postCard(p, kind, mainLabel, { onGone, link } = {}) {
   }
   box.append(...[
     kind === 'letter' ? h('div', { class: 'to' }, p.to_label ? `To ${p.to_label},` : 'To someone,') : null,
-    kind === 'post' && (p.category || p.intent) ? h('div', { class: 'tags' }, p.category && CATS[p.category] ? h('span', { class: 'cat' }, CATS[p.category][0]) : null, p.intent ? h('span', { class: 'intent' }, INTENTS[p.intent]) : null) : null,
+    kind === 'post' && (p.category || p.intent) ? h('div', { class: 'tags' }, h('span', { class: 'cat' }, p.category && CATS[p.category] ? CATS[p.category][0] : ''), p.intent ? h('span', { class: 'intent' }, INTENTS[p.intent]) : null) : null,
     link ? h('a', { class: 'body', href: '#/post/' + p.id }, p.body) : h('p', { class: 'body' }, p.body),
     h('div', { class: 'meta faint small' }, kind === 'post' ? [h('span', { class: 'mono' }, p.alias), p.is_mine ? ' (you)' : '', ' · ', ago(p.created_at), p.edited ? ' · edited' : '', p.fades_at ? ' · fades ' + (new Date(p.fades_at) > Date.now() ? 'in ' + Math.max(1, Math.round((new Date(p.fades_at) - Date.now()) / 3600000)) + 'h' : 'soon') : ''] : [p.is_mine ? 'You · ' : 'Anonymous · ', ago(p.created_at)]),
-    bar, kind === 'post' ? h('a', { class: 'ccount', href: '#/post/' + p.id }, icon('chat', 15), ` ${p.comments || 0} comment${p.comments === 1 ? '' : 's'}`) : null].filter(Boolean).flat());
+    bar].filter(Boolean).flat());
   draw();
   return box;
 }
