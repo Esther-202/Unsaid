@@ -1,6 +1,13 @@
 import { rpc } from '../supabase.js';
 import { h, icon, ago, toastError, confirmDialog, emojiPicker, modal, toast, QUICK_REACTIONS } from '../ui.js';
 
+// shared by posts and comments: sends the request through the one existing request system
+export async function requestDm(fn, args) {
+  const r = await rpc(fn, args);
+  if (r.state === 'connected') { toast('You already have a private chat with them'); location.hash = '#/messages/' + r.conversation_id; }
+  else if (r.state === 'unavailable') toast('They are not taking private messages right now');
+  else toast('Request sent. They’ll decide whether to accept.');
+}
 export const MOODS = [['😄', 'Great'], ['🙂', 'Good'], ['😐', 'Okay'], ['😔', 'Low'], ['😢', 'Sad'], ['😠', 'Stressed']];
 export const CATS = { relationships: ['Relationships', 215], life: ['Life', 35], friendship: ['Friendship', 140], confessions: ['Confessions', 265], education: ['Education', 190], funny: ['Funny', 50], random: ['Random', 300] };
 export const INTENTS = { venting: 'Just venting', advice: 'Advice welcome' };
@@ -37,9 +44,15 @@ export function postCard(p, kind, mainLabel, { onGone, link } = {}) {
       h('div', { class: 'prow' },
         ...(p.reactions || []).map((r) => h('button', { class: 'rx' + (r.mine ? ' on' : ''), 'aria-label': `${r.emoji} ${r.count}`, onclick: () => act(r.emoji) }, r.emoji, h('span', { class: 'n' }, String(r.count)))),
         p.is_mine ? null : h('button', { class: 'rx add', 'aria-label': 'Add a reaction', onclick: pick }, icon('smile', 16)),
+        p.allow_dm && !p.is_mine ? h('button', { class: 'pdm', onclick: (ev) => askDm(ev.currentTarget) }, '✉ Message anonymously') : null,
         h('span', { class: 'spacer' }),
+        p.is_mine ? h('button', { class: 'ptiny', 'aria-pressed': String(!!p.allow_dm), onclick: toggleDm }, p.allow_dm ? 'Messages: on' : 'Messages: off') : null,
         p.is_mine ? h('button', { class: 'ptiny', onclick: remove }, 'Delete') : h('button', { class: 'ptiny', 'aria-label': 'Report', onclick: report }, 'Report'))].filter(Boolean));
   }
+  async function toggleDm() {
+    try { await rpc('set_post_dm', { p_post: p.id, p_allow: !p.allow_dm }); p.allow_dm = !p.allow_dm; toast(p.allow_dm ? 'People can now ask to message you about this post' : 'New message requests are off for this post'); draw(); } catch (e) { toastError(e); }
+  }
+  async function askDm(btn) { btn.disabled = true; try { await requestDm('request_dm_via_post', { p_post: p.id }); } catch (e) { toastError(e); } finally { btn.disabled = false; } }
   function draw() {
     if (kind === 'post') return drawPost();
     bar.replaceChildren(...[

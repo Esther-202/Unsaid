@@ -1,6 +1,7 @@
 // UNSAID platform administration (hidden: open /admin.html). Not linked from the app.
 // Access is enforced by the database: every admin_* function refuses non-admins ("Not found").
 // Looking up the account behind a report is written to the audit log by the database itself.
+import { initPasswordToggle } from './pwtoggle.js';
 import { isConfigured } from './config.js';
 import { h, $, icon, loading, promptDialog, toast, toastError, errMsg, confirmDialog, withBusy, empty, errorState, skeletons, dateTime, ago, debounce } from './ui.js';
 
@@ -303,3 +304,4 @@ async function auditLog() {
 }
 
 try { await start(); } catch (e) { content.replaceChildren(errorState(e)); }
+initPasswordToggle();

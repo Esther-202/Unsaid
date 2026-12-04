@@ -1,5 +1,6 @@
 // UNSAID bootstrap: setup check → store → shell/layout → routes.
 import { isConfigured, SUPABASE_URL } from './config.js';
+import { initPasswordToggle } from './pwtoggle.js';
 import { h, $, $$, mount, clear, icon, avatar, loading, actionSheet, setTitle, toast } from './ui.js';
 
 const app = document.getElementById('app');
@@ -172,3 +173,4 @@ else if (store.session && (!location.hash || location.hash === '#/')) history.re
 await start();
 bootKeys().catch(() => {});
 window.addEventListener('focus', () => { if (store.session) { refreshCounts(); } });
+initPasswordToggle();

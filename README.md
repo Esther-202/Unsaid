@@ -91,3 +91,11 @@ Remember: add `localhost` as an allowed hostname in Cloudflare Turnstile so sign
 
 ## Feed
 Run `supabase/13_feed.sql` (already inside RUN-THIS-IN-SUPABASE.sql). Pages: `#/feed`, `#/post/:id`; Home shows the 3 newest posts. Every post gets its own random name; commenters keep one name per post; the writer is marked "Author" inside that post only. Topic, "Just venting / Advice welcome" and "Disappear after 24 hours" are optional. Three different reporters hide a post or comment. Tests: `supabase/tests/feed_tests.sql`.
+
+
+## Private messages from posts and comments (14_post_dm.sql)
+- Writers choose **Allow private messages** per post (OFF by default; change any time with the *Messages: on/off* button). Commenters control their own comments with a switch under the comment box.
+- A request creates a **new anonymous chat identity**; post/comment names are never revealed or linked.
+- Requests land in Messages → Requests with a label (“Request from your post/comment”) and can be Accepted, Declined, **Blocked** or reported.
+- **One shared limit** for every way of starting a chat (Messages, groups, posts, comments): defined once in `_dm_request_quota()` — currently 5 new chats per 12 hours. Replies in accepted chats never count. To change it, edit that function (e.g. `3, 86400` for 3 per day).
+- Run `14_post_dm.sql` after `13_feed.sql` (already included in RUN-THIS-IN-SUPABASE.sql).
