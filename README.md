@@ -99,3 +99,10 @@ Run `supabase/13_feed.sql` (already inside RUN-THIS-IN-SUPABASE.sql). Pages: `#/
 - Requests land in Messages → Requests with a label (“Request from your post/comment”) and can be Accepted, Declined, **Blocked** or reported.
 - **One shared limit** for every way of starting a chat (Messages, groups, posts, comments): defined once in `_dm_request_quota()` — currently 5 new chats per 12 hours. Replies in accepted chats never count. To change it, edit that function (e.g. `3, 86400` for 3 per day).
 - Run `14_post_dm.sql` after `13_feed.sql` (already included in RUN-THIS-IN-SUPABASE.sql).
+
+## Google Play release
+1. Actions → "1 - Create Android signing key (run once)" → Run. Download artifact `unsaid-signing-key-PRIVATE`, keep `unsaid-upload.jks` safe forever (also back it up). Then **delete the artifact** from the run page.
+2. GitHub → Settings → Secrets and variables → Actions → New secret: `KEYSTORE_BASE64` (contents of KEYSTORE_BASE64.txt) and `KEYSTORE_PASSWORD` (contents of KEYSTORE_PASSWORD.txt).
+3. Edit `privacy.html`: replace `YOUR-EMAIL-HERE` (2 places) with your contact email.
+4. Actions → "2 - Build Google Play release (AAB)" → Run. Download `unsaid-play-release-aab` and upload `unsaid-release.aab` in Play Console. Each run gets a higher version number automatically.
+5. Fill in the listing from `store/STORE-LISTING.md`.

@@ -136,6 +136,7 @@ export async function account() {
     keysCard(),
     devicesCard(),
     h('div', { class: 'card', style: { marginTop: '16px' } }, h('div', { class: 'card-title' }, h('b', null, 'Session')),
+      h('div', { class: 'setting' }, h('div', null, 'Privacy policy'), h('a', { class: 'btn', href: 'https://unsaid-ten-zeta.vercel.app/privacy.html', target: '_blank', rel: 'noopener' }, 'Read')),
       h('div', { class: 'setting' }, h('div', null, 'Sign out on this device'), h('button', { class: 'btn', onclick: signOut }, icon('logout', 18), 'Sign out')),),
     h('div', { class: 'card', style: { marginTop: '16px', borderColor: 'rgba(240,140,157,.35)' } }, h('div', { class: 'card-title' }, h('b', { style: { color: 'var(--danger)' } }, 'Danger zone')),
       h('div', { class: 'setting' }, h('div', null, h('div', null, 'Deactivate account'), h('div', { class: 'hint' }, 'Hide everything temporarily. Reversible.')), h('button', { class: 'btn', onclick: deactivate }, 'Deactivate')),
