@@ -24,8 +24,9 @@ jobs:
           KS: ${{ secrets.KEYSTORE_BASE64 }}
           PW: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KS" ] || [ -z "$PW" ]; then echo "Add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets first"; exit 1; fi
-          echo "$KS" | base64 -d > upload.jks
+          if [ -z "$KS" ] || [ -z "$PW" ]; then echo "Add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets first (see README)"; exit 1; fi
+          PW=$(printf %s "$PW" | tr -d "[:space:]")
+          printf %s "$KS" | tr -d "[:space:]" | base64 -d > upload.jks
           jarsigner -keystore upload.jks -storepass "$PW" -keypass "$PW" \
             -signedjar unsaid-release.aab android/app/build/outputs/bundle/release/app-release.aab unsaid
           rm upload.jks
